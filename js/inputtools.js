@@ -22,7 +22,8 @@ strMKs = '|l3jKwSlgE0g=|IAMLISHsImX=|t3HKeCh2LXI=|NRwgt3Prtnt=|llc3g0YULZc=|' +
 	'|cRwtIqQAeAp=|QmE1esc3w3I=|dPI1clJ1NAz=|CsE5lCQqNRX=|tnE4NHvclnc=|' +
 	'|EZlAesJ4g1c=|EXJ5WlPVw1g=|EXYhGqEKLAg=|ePu1WZvXeXh=|NswmNZwccLt=|' +
 	'|ESwtJPHEJCz=|EC1hlAi2dq0=|cXPqJAFQeZb=|cmJ4ttQYEAg=|l3HWcljQg3u=|' +
-	'|esvVtPJUQXg=|t0MLw3YUwmz=|tSM4eAJaLtI=|cmv6LPPKdng=|tRwEcmEvg1z=|' ;
+	'|esvVtPJUQXg=|t0MLw3YUwmz=|tSM4eAJaLtI=|cmv6LPPKdng=|tRwEcmEvg1z=|' +
+	'|NLwjQsg2cXI=|LLw4EmPVgCh=|IqvVwAvULCt=|Lmldg2pnCPh=|LsEPEqJXtmc=|' ;
 
 function toRnd(strOld) {
 	strOld = btoa(strOld);
