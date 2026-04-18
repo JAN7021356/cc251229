@@ -66,6 +66,9 @@ function displayImages(strID,strTemp) {
 	var intImgHeight = 0;
 	for (var i=0;i<strImageMap.length;i++) {
 		var img01 = document.createElement('img');
+		// ----------------
+		img01.className = 'comic-active-img'; 
+		// ----------------
 		var strReturn = toWord(strImageMap[i]);
 		if (strReturn !== '') {
 			img01.src = strReturn;
@@ -102,3 +105,136 @@ function setHeight(PC,Mobile,strboxID,strimgID,strButton) {
 		}
 	}
 }
+
+function toolZoom() {
+    // const isLandscape = window.innerWidth > window.innerHeight;
+
+    // const magWidth = isLandscape ? (window.innerHeight * 0.4) : (window.innerWidth * 0.5);
+    // const magHeight = isLandscape ? (window.innerHeight * 0.4) : (window.innerHeight * 0.36);
+
+    // let magnifier = document.getElementById('myMagnifier');
+    // if (!magnifier) {
+        // magnifier = document.createElement('div');
+        // magnifier.id = 'myMagnifier';
+        // magnifier.style.position = 'fixed';
+        // magnifier.style.border = '3px solid white';
+        // magnifier.style.borderRadius = '8px';
+        // magnifier.style.boxShadow = '0 0 15px rgba(0,0,0,0.5)';
+        // magnifier.style.zIndex = '9999';
+        // magnifier.style.pointerEvents = 'none';
+        // magnifier.style.overflow = 'hidden';
+        // magnifier.style.display = 'none';
+        // magnifier.style.backgroundRepeat = 'no-repeat';
+        // document.body.appendChild(magnifier);
+    // }
+
+    // const moveHandler = (e) => {
+        // const elementsUnderPointer = document.elementsFromPoint(e.clientX, e.clientY);
+        // const targetImage = elementsUnderPointer.find(el => el.classList.contains('comic-active-img'));
+
+        // if (!targetImage) {
+            // magnifier.style.display = 'none';
+            // return;
+        // }
+
+        // magnifier.style.display = 'block';
+        // magnifier.style.width = `${magWidth}px`;
+        // magnifier.style.height = `${magHeight}px`;
+
+        // let left = e.clientX - magWidth / 2;
+        // let top = e.clientY - magHeight - 50;
+
+        // if (left < 0) left = 0;
+        // if (top < 0) top = 0;
+        // if (left + magWidth > window.innerWidth) left = window.innerWidth - magWidth;
+        // if (top + magHeight > window.innerHeight) top = window.innerHeight - magHeight;
+
+        // magnifier.style.left = `${left}px`;
+        // magnifier.style.top = `${top}px`;
+
+        // const scale = 3;
+        // const rect = targetImage.getBoundingClientRect();
+        
+        // magnifier.style.backgroundImage = `url(${targetImage.src})`;
+        // magnifier.style.backgroundSize = `${rect.width * scale}px ${rect.height * scale}px`;
+        
+        // const relX = (e.clientX - rect.left) / rect.width;
+        // const relY = (e.clientY - rect.top) / rect.height;
+        
+        // magnifier.style.backgroundPosition = `-${relX * rect.width * scale - magWidth / 2}px -${relY * rect.height * scale - magHeight / 2}px`;
+    // };
+
+    // const endHandler = () => {
+        // magnifier.style.display = 'none';
+        // document.removeEventListener('pointermove', moveHandler);
+        // document.removeEventListener('pointerup', endHandler);
+        // document.removeEventListener('pointerleave', endHandler);
+    // };
+
+    // magnifier.style.display = 'block';
+    // document.addEventListener('pointermove', moveHandler);
+    // document.addEventListener('pointerup', endHandler);
+    // document.addEventListener('pointerleave', endHandler);
+}
+
+function initComicControls() {
+    const nextBtn = document.getElementById('btnNextPageNew');
+    const prevBtn = document.getElementById('btnPrevPageNew');
+
+    attachPointerEvents(nextBtn, 'next');
+    attachPointerEvents(prevBtn, 'prev');
+}
+
+function attachPointerEvents(el, type) {
+    let startX, startY, startTime;
+    let longPressTimer;
+    const threshold = 50; 
+    const longPressDuration = 600;
+
+    el.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+
+        el.setPointerCapture(e.pointerId);
+
+        startX = e.clientX;
+        startY = e.clientY;
+        startTime = Date.now();
+
+        longPressTimer = setTimeout(() => {
+            toolZoom();
+        }, longPressDuration);
+    });
+
+    const handleEnd = (e) => {
+        clearTimeout(longPressTimer);
+        if (el.hasPointerCapture(e.pointerId)) {
+            el.releasePointerCapture(e.pointerId);
+        }
+    };
+
+    el.addEventListener('pointerup', (e) => {
+        handleEnd(e);
+
+        let endX = e.clientX;
+        let endY = e.clientY;
+        let deltaX = endX - startX;
+        let deltaY = endY - startY;
+        let timeDiff = Date.now() - startTime;
+
+        if (Math.abs(deltaX) > threshold && Math.abs(deltaX) > Math.abs(deltaY)) {
+            if (deltaX > 0) { // 左到右
+                type === 'next' ? toolNextPage(intPageNo) : toolPrevPage(intPageNo); 
+            } else { // 右到左
+                type === 'next' ? toolPrevPage(intPageNo) : toolNextPage(intPageNo);
+            }
+        } 
+        else if (Math.abs(deltaX) < 10 && Math.abs(deltaY) < 10 && timeDiff < 300) {
+            if (type === 'next') toolNextPage(intPageNo);
+            else toolPrevPage(intPageNo);
+        }
+    });
+
+    el.addEventListener('contextmenu', (e) => e.preventDefault());
+}
+
+window.addEventListener('DOMContentLoaded', initComicControls);
